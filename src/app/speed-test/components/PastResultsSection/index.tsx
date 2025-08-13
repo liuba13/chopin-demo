@@ -18,6 +18,7 @@ export default function PastResultsSection({ coordinates }: PastResultsSectionPr
     const [pagination, setPagination] = useState({ page: 1, pageSize: 10, totalPages: 1, totalResults: 0 });
     const [filterMode, setFilterMode] = useState<'location' | 'radius'>('location');
     const [radius, setRadius] = useState<number>(10);
+    const [ratingMin, setRatingMin] = useState<number | null>(null); // NEW
 
     const fetchPastResults = useCallback(async (page = 1) => {
         setIsFetchingPastResults(true);
@@ -40,6 +41,9 @@ export default function PastResultsSection({ coordinates }: PastResultsSectionPr
             if (showMyResults) {
                 params.append('me', 'true');
             }
+
+            if (ratingMin !== null) params.append('ratingMin', String(ratingMin)); // NEW
+
 
             const response = await fetch(`/api/speed-test?${params.toString()}`);
             
@@ -67,7 +71,7 @@ export default function PastResultsSection({ coordinates }: PastResultsSectionPr
         } finally {
             setIsFetchingPastResults(false);
         }
-    }, [filterMode, filterLocation, coordinates, radius, showMyResults, pagination.pageSize]);
+    }, [filterMode, filterLocation, coordinates, radius, showMyResults, pagination.pageSize, ratingMin]); // NEW: Include ratingMin in dependencies
 
     useEffect(() => {
         fetchPastResults(1);
@@ -94,6 +98,8 @@ export default function PastResultsSection({ coordinates }: PastResultsSectionPr
                     setShowMyResults={setShowMyResults}
                     handleFilterChange={handleFilterChange}
                     isFetchingPastResults={isFetchingPastResults}
+                    ratingMin={ratingMin}                 // NEW
+                    setRatingMin={setRatingMin}           // NEW
                 />
             </div>
             

@@ -17,6 +17,8 @@ export interface SpeedTestPayload {
   longitude: number | null;
   submission_minute: string;
   submission_id: string;
+  location_mode: 'auto' | 'manual';   // NEW
+  rating: number | null;              // NEW
 }
 
 // The result structure when retrieved from the DB
@@ -67,15 +69,26 @@ export const initDB = async () => {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       submission_id TEXT NOT NULL UNIQUE,
       location TEXT NOT NULL,
+      location_mode TEXT NOT NULL DEFAULT 'auto',   -- NEW
       download_speed REAL NOT NULL,
       upload_speed REAL NOT NULL,
       ping REAL NOT NULL,
       timestamp DATETIME NOT NULL,
       address TEXT NOT NULL,
       latitude REAL,
-      longitude REAL
+      longitude REAL,
+      rating INTEGER                             -- NEW
     )
   `);
+    
+   const cols = await db.all<{ name: string }[]>(`PRAGMA table_info('speed_tests')`);
+    if (!cols.some(c => c.name === 'location_mode')) {
+      await db.exec(`ALTER TABLE speed_tests ADD COLUMN location_mode TEXT NOT NULL DEFAULT 'auto'`);
+    }
+    if (!cols.some(c => c.name === 'rating')) {        // NEW
+      await db.exec(`ALTER TABLE speed_tests ADD COLUMN rating INTEGER`);
+    }
+
 
   return db;
 };
@@ -91,12 +104,33 @@ export const insertSpeedTest = async (result: SpeedTestPayload) => {
     timestamp, 
     address, 
     latitude, 
-    longitude 
+    longitude,
+    location_mode,                 // NEW
+    rating                         // NEW
   } = result;
 
-  await db.run(
-    'INSERT INTO speed_tests (submission_id, location, download_speed, upload_speed, ping, timestamp, address, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    [submission_id, location.trim(), download_speed, upload_speed, ping, new Date(timestamp), address, latitude, longitude]
+  // await db.run(
+  //   'INSERT INTO speed_tests (submission_id, location, download_speed, upload_speed, ping, timestamp, address, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+  //   [submission_id, location.trim(), download_speed, upload_speed, ping, new Date(timestamp), address, latitude, longitude]
+  // );
+
+await db.run(
+    `INSERT INTO speed_tests
+     (submission_id, location, location_mode, download_speed, upload_speed, ping, timestamp, address, latitude, longitude, rating)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,                     // CHANGED
+    [
+      submission_id,
+      location.trim(),
+      location_mode ?? 'auto',          // NEW
+      download_speed,
+      upload_speed,
+      ping,
+      new Date(timestamp),
+      address,
+      latitude,
+      longitude,
+      rating ?? null,                   // NEW
+    ]
   );
 };
 

@@ -18,6 +18,8 @@ interface SpeedTestRequestBody {
   latitude: number | null;
   longitude: number | null;
   submission_id: string;
+  location_mode?: 'auto' | 'manual';          // NEW 
+  rating?: number | null;                         // NEW
 }
 
 // ============== UTILITY FUNCTIONS ==============
@@ -35,7 +37,8 @@ const validateAndGetAddress = async () => {
 };
 
 const validatePostInput = (body: SpeedTestRequestBody) => {
-  const { location, download_speed, upload_speed, ping, latitude, longitude, submission_id } = body;
+  const { location, download_speed, upload_speed, ping, latitude, longitude, submission_id, location_mode, rating } = body; // CHANGED
+  
   if (!location || typeof location !== 'string' || location.trim() === '') {
     throw new Error('Invalid location provided');
   }
@@ -54,7 +57,16 @@ const validatePostInput = (body: SpeedTestRequestBody) => {
   if (!submission_id || typeof submission_id !== 'string') {
     throw new Error('Invalid submission ID provided');
   }
-  return { location, download_speed, upload_speed, ping, latitude, longitude, submission_id };
+  
+  if (rating !== undefined && rating !== null) {
+    if (typeof rating !== 'number' || !Number.isFinite(rating) || rating < 1 || rating > 5) {
+      throw new Error('Invalid rating (must be 1..5)');
+    }
+  }
+
+  const mode: 'auto' | 'manual' = (location_mode === 'manual' ? 'manual' : 'auto'); // NEW (default auto)
+  return { location, download_speed, upload_speed, ping, latitude, longitude, submission_id, location_mode: mode, rating: rating ?? null }; // CHANGED
+
 };
 
 const parseGetRequest = (searchParams: URLSearchParams) => {
@@ -65,9 +77,10 @@ const parseGetRequest = (searchParams: URLSearchParams) => {
   const longitude = searchParams.get('longitude');
   const page = parseInt(searchParams.get('page') || '1', 10);
   const pageSize = parseInt(searchParams.get('pageSize') || '10', 10);
-  
-  return { location, showOnlyMyResults, radius, latitude, longitude, page, pageSize };
-}
+  const ratingMin = searchParams.get('ratingMin');              // NEW
+
+ return { location, showOnlyMyResults, radius, latitude, longitude, page, pageSize, ratingMin }; // CHANGED
+  };
 
 
 // ============== API ROUTE HANDLERS ==============
@@ -80,14 +93,20 @@ export async function POST(request: Request) {
     const address = await validateAndGetAddress();
     console.log('POST /api/speed-test - Validated address:', address);
     
-    const { location, download_speed, upload_speed, ping, latitude, longitude, submission_id } = validatePostInput(body);
+    // const { location, download_speed, upload_speed, ping, latitude, longitude, submission_id } = validatePostInput(body);
+    const { location, download_speed, upload_speed, ping, latitude, longitude, submission_id, location_mode, rating } = validatePostInput(body); // CHANGED
     console.log('POST /api/speed-test - Validated input with submission_id:', submission_id);
     
     const submission_minute = new Date().toISOString().slice(0, 16);
 
     const notarizedResult = (await Oracle.notarize(async () => {
       const timestamp = await Oracle.now(); // This is in milliseconds
-      return { location, download_speed, upload_speed, ping, timestamp, address, latitude, longitude, submission_minute, submission_id };
+            return { 
+        location, download_speed, upload_speed, ping, timestamp, address, latitude, longitude, 
+        submission_minute, submission_id,
+        location_mode, // NEW: include location_mode                                    
+        rating         // NEW: include rating
+      };
     })) as SpeedTestPayload;
 
     console.log('POST /api/speed-test - Notarized result with submission_id:', notarizedResult.submission_id);
@@ -120,7 +139,7 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const { location, showOnlyMyResults, radius, latitude, longitude, page, pageSize } = parseGetRequest(searchParams);
+    const { location, showOnlyMyResults, radius, latitude, longitude, page, pageSize, ratingMin } = parseGetRequest(searchParams); // CHANGED
 
     const whereClauses: string[] = [];
     const params: (string | number)[] = [];
@@ -143,6 +162,13 @@ export async function GET(request: Request) {
       whereClauses.push('location LIKE ?');
       params.push(`%${location}%`);
     }
+
+    // NEW: Filter by rating if provided
+    if (ratingMin) {
+      const min = Math.max(1, Math.min(5, parseInt(ratingMin, 10)));
+      whereClauses.push('rating >= ?');
+      params.push(min);
+    } 
 
     const whereString = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
     const allResults = await getSpeedTests(whereString, params);

@@ -14,6 +14,13 @@ interface PastResultsTableProps {
   isFetchingPastResults: boolean;
 }
 
+// NEW
+const renderStars = (val?: number | null) => {
+  if (val == null || val < 1) return '—';
+  const v = Math.max(1, Math.min(5, Math.round(val)));
+  return '★'.repeat(v) + '☆'.repeat(5 - v);
+};
+
 export default function PastResultsTable({
   pastResults,
   pagination,
@@ -30,6 +37,8 @@ export default function PastResultsTable({
             <th>Download (Mbps)</th>
             <th>Upload (Mbps)</th>
             <th>Ping (ms)</th>
+            <th>Rating</th>
+            <th>Mode</th>
           </tr>
         </thead>
         <tbody>
@@ -40,6 +49,8 @@ export default function PastResultsTable({
               <td>{result.download_speed.toFixed(2)}</td>
               <td>{result.upload_speed.toFixed(2)}</td>
               <td>{result.ping.toFixed(1)}</td>
+              <td>{renderStars(result.rating)}</td>
+              <td>{result.location_mode === 'manual' ? 'Manual' : 'Auto'}</td>
             </tr>
           ))}
         </tbody>

@@ -14,11 +14,11 @@
 }
 
 .btn-primary {
-    background-color: #4f46e5; /* Indigo 600 */
+    background-color: #299ff9; 
     color: white;
 }
 .btn-primary:hover {
-    background-color: #4338ca; /* Indigo 700 */
+    background-color: #219af6; 
 }
 
 .btn-secondary {
@@ -88,7 +88,7 @@
 
 .auth-display .logged-in-label {
     font-size: 0.875rem; /* text-sm */
-    color: #4b5563; /* Gray 600 */
+    /* color: #cfdff5;  */
 }
 
 .auth-display .address-display {
@@ -97,6 +97,7 @@
     padding: 0.25rem 0.5rem;
     border-radius: 0.25rem;
     font-size: 0.875rem; /* text-sm */
+    color:#111 ;
 }
 
 /* Component: SpeedTestView */
@@ -104,13 +105,14 @@
     display: flex;
     align-items: center;
     margin-bottom: 1rem;
+    color:#111 ;
 }
 .location-bar .location-label {
     font-weight: 700;
     margin-right: 0.5rem;
 }
 .location-bar .location-text {
-    color: #374151; /* Gray 700 */
+    color:#111 ;
 }
 .login-prompt {
     text-align: center;
@@ -167,14 +169,17 @@
     margin-top: 1rem;
     padding: 1rem;
     border-radius: 0.25rem;
-    background-color: #dcfce7; /* Green 100 */
-    border: 1px solid #4ade80; /* Green 400 */
-    color: #15803d; /* Green 700 */
+    background-color: #f9fafb; /* Gray 50 */
+    border: 1px solid #e5e7eb; /* Gray 200 */
+    color: #374151; /* Gray 700 */
+    font-size: 2rem; /* text-sm */
+    font-weight: bold;
 }
 .results-display-container .buttons-container {
     margin-top: 1rem;
     display: flex;
     flex-direction: column;
+    font-size: 1rem; /* text-sm */
 }
 .results-display-container .buttons-row {
     display: flex;
@@ -241,28 +246,35 @@
     gap: 0.5rem;
     cursor: pointer;
 }
+
+.filter-controls-container .filter-label {
+    color: #374151; /* Gray 700 */
+}
+.filter-controls-container .filter-label:hover {
+    color: #111827; /* Gray 900 */
+}
 .filter-controls-container .checkbox {
     height: 1rem;
     width: 1rem;
-    color: #7c3aed; /* Purple 600 */
+    color: #319bf1; 
     border-radius: 0.25rem;
 }
-.filter-controls-container .checkbox-text {
-    color: #374151; /* Gray 700 */
+.filter-controls-container .checkbox-text, .filter-label, .filter-input {
+    color: #374151; 
 }
 
 .filter-controls-container .search-button {
-    background-color: #8b5cf6; /* Purple 500 */
+    background-color: #319bf1; 
     color: white;
     padding: 0.375rem 1rem; /* px-4 py-1.5 */
 }
 
 .filter-controls-container .search-button:hover {
-    background-color: #7c3aed; /* Purple 600 */
+    background-color: #55adf5;  
 }
 
 .filter-controls-container .search-button:disabled {
-    background-color: #9ca3af; /* Gray 400 */
+    background-color: #9ca3af; 
 }
 
 /* Component: PastResultsTable */
@@ -271,7 +283,7 @@
 }
 .results-table {
     min-width: 100%;
-    background-color: white;
+    /* background-color: white; */
     border: 1px solid #e5e7eb; /* Gray 200 */
 }
 .results-table th, .results-table td {
@@ -279,10 +291,15 @@
     border-bottom: 1px solid #e5e7eb; /* Gray 200 */
 }
 .results-table thead tr {
-    background-color: #f3f4f6; /* Gray 100 */
+    font-weight: bold;
 }
 .results-table tbody tr {
     text-align: center;
+}
+
+.table td:nth-last-child(1) { 
+    font-size: 1.05rem; 
+    letter-spacing: .5px; 
 }
 .pagination-controls {
     margin-top: 1rem;

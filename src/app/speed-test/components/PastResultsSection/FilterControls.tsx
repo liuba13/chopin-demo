@@ -12,6 +12,8 @@ interface FilterControlsProps {
   setShowMyResults: (show: boolean) => void;
   handleFilterChange: () => void;
   isFetchingPastResults: boolean;
+  ratingMin: number | null;                    // NEW
+  setRatingMin: (v: number | null) => void;    // NEW
 }
 
 export default function FilterControls({
@@ -25,7 +27,9 @@ export default function FilterControls({
   showMyResults,
   setShowMyResults,
   handleFilterChange,
-  isFetchingPastResults
+  isFetchingPastResults,
+  ratingMin,                                    // NEW
+  setRatingMin,                                 // NEW
 }: FilterControlsProps) {
   return (
     <div className="filter-controls-container">
@@ -53,7 +57,7 @@ export default function FilterControls({
             value={radius}
             onChange={(e) => setRadius(Number(e.target.value))}
             className="select-field"
-            disabled={!coordinates}
+            //disabled={!coordinates}
           >
             <option value={5}>5 km</option>
             <option value={25}>25 km</option>
@@ -73,9 +77,25 @@ export default function FilterControls({
         <span className="checkbox-text">My Results</span>
       </label>
 
+      <div className="filter-item">
+        <label className="filter-label">Rating:</label>
+        <select
+          value={ratingMin ?? ''}
+          onChange={(e) => setRatingMin(e.target.value ? Number(e.target.value) : null)}
+          className="select-field"
+        >
+          <option value=''>Any</option>
+          <option value={5}>5+</option>
+          <option value={4}>4+</option>
+          <option value={3}>3+</option>
+          <option value={2}>2+</option>
+          <option value={1}>1+</option>
+        </select>
+      </div>
+
       <button
         onClick={handleFilterChange}
-        className="btn search-button"
+        className="btn btn-primary"
         disabled={isFetchingPastResults || (filterMode === 'radius' && !coordinates)}
       >
         {isFetchingPastResults ? 'Searching...' : 'Search'}
