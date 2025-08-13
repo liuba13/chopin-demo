@@ -5,11 +5,17 @@ export interface SubmitSpeedTestParams {
   speedTestResults: SpeedTestResult;
   coordinates: { lat: number; lng: number } | null;
   submissionId: string;
+  locationMode: 'auto' | 'manual';             // NEW
+  rating?: number | null; // NEW
 }
 
 export const submitSpeedTestResults = async (params: SubmitSpeedTestParams) => {
-  if (!params.coordinates) {
-    return { success: false, message: 'Cannot submit results without coordinates.' };
+  // if (!params.coordinates) {
+  //   return { success: false, message: 'Cannot submit results without coordinates.' };
+  // }
+
+  if (params.locationMode === 'auto' && !params.coordinates) {
+    return { success: false, message: 'Cannot submit results without coordinates in Auto mode.' }; // NEW
   }
 
   try {
@@ -20,12 +26,14 @@ export const submitSpeedTestResults = async (params: SubmitSpeedTestParams) => {
       },
       body: JSON.stringify({
         location: params.location,
+        location_mode: params.locationMode,                   // NEW
         download_speed: params.speedTestResults.download,
         upload_speed: params.speedTestResults.upload,
         ping: params.speedTestResults.ping,
         latitude: params.coordinates?.lat ?? null,
         longitude: params.coordinates?.lng ?? null,
         submission_id: params.submissionId,
+        rating: params.rating ?? null,                 // NEW
       }),
     });
 

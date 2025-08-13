@@ -11,9 +11,15 @@ interface SpeedTestRunnerProps {
   location: string;
   coordinates: { lat: number; lng: number } | null;
   onSubmissionComplete: () => void;
+  locationMode: 'auto' | 'manual';        // NEW
 }
 
-export default function SpeedTestRunner({ location, coordinates, onSubmissionComplete }: SpeedTestRunnerProps) {
+export default function SpeedTestRunner({
+  location,
+  coordinates,
+  onSubmissionComplete,
+  locationMode,                               // NEW
+}: SpeedTestRunnerProps) {
   const [speedTestResults, setSpeedTestResults] = useState<SpeedTestResult | null>(null);
   const [isTestRunning, setIsTestRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,6 +28,7 @@ export default function SpeedTestRunner({ location, coordinates, onSubmissionCom
   const [submissionMessage, setSubmissionMessage] = useState<string | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [aspectRatio, setAspectRatio] = useState(getAspectRatio());
+  const [rating, setRating] = useState<number | null>(null); // NEW
 
   function getAspectRatio() {
     if (typeof window === 'undefined') {
@@ -63,6 +70,8 @@ export default function SpeedTestRunner({ location, coordinates, onSubmissionCom
       speedTestResults,
       coordinates,
       submissionId: freshSubmissionId,
+      locationMode,                               // NEW    
+      rating,                                     // NEW 
     });
 
     setSubmissionMessage(result.message);
@@ -112,6 +121,10 @@ export default function SpeedTestRunner({ location, coordinates, onSubmissionCom
           handleSubmit={handleSubmit}
           isSubmitting={isSubmitting}
           submissionMessage={submissionMessage}
+          locationMode={locationMode}                 // NEW
+          coordinates={coordinates}                   // NEW
+          rating={rating}                         // NEW
+          setRating={setRating}                   // NEW
         />
       )}
     </>

@@ -1,23 +1,45 @@
+
+
 import { useState, useEffect } from 'react';
 
+export type LocationMode = 'auto' | 'manual';
+
 export const useLocation = () => {
-  const [location, setLocation] = useState('');
-  const [coordinates, setCoordinates] = useState<{ lat: number, lng: number } | null>(null);
+  // 🔹 нове: режим і ручний текст
+  const [mode, setMode] = useState<LocationMode>('auto');
+  const [manualLabel, setManualLabel] = useState('');
+
+  const [location, setLocation] = useState('Detecting...');
+  const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(null);
   const [isLocationLoading, setIsLocationLoading] = useState(true);
 
   useEffect(() => {
-    const getLocation = async () => {
+    let cancelled = false;
+
+    const run = async () => {
+      if (mode === 'manual') {
+        //Manual: user-defined location
+        setIsLocationLoading(false);
+        setLocation(manualLabel.trim() || 'Enter location');
+        setCoordinates(null);
+        return;
+      }
+
+      // Auto: fetch location based on GPS or IP
       setIsLocationLoading(true);
       const { location, coordinates } = await fetchAndFormatLocation();
+      if (cancelled) return;
       setLocation(location);
       setCoordinates(coordinates);
       setIsLocationLoading(false);
     };
 
-    getLocation();
-  }, []);
+    run();
+    return () => { cancelled = true; };
+  }, [mode, manualLabel]); // NEW: run effect when mode or manualLabel changes
 
-  return { location, coordinates, isLocationLoading };
+  // Return the location state and functions
+  return { mode, setMode, manualLabel, setManualLabel, location, coordinates, isLocationLoading };
 };
 
 export const formatLocation = async (lat: number, lng: number): Promise<string> => {
@@ -27,7 +49,7 @@ export const formatLocation = async (lat: number, lng: number): Promise<string> 
 
     // Format as City, Region, Country
     const components = data.address;
-    return `${components.city || components.town || components.village || 'Unknown'}, ${components.state || components.county || 'Unknown'}, ${components.country}`;
+    return `${components.city || components.town || components.village || 'Unknown'}, ${components.country}`;
   } catch (error) {
     console.error('Error formatting location:', error);
     return 'Location not available';
@@ -75,3 +97,4 @@ export const fetchAndFormatLocation = async (): Promise<{ location: string, coor
 
   return { location, coordinates };
 }; 
+
